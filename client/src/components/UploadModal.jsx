@@ -29,7 +29,6 @@ const UploadModal = ({uploadProps}) => {
             throw new Error(data.mesasge || 'upload failed');
         }
 
-        console.log('upload successful: ',data);
         setIsUploadView(false);
         setReload(prev => !prev);
     }
