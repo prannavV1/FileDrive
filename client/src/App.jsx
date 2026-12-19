@@ -15,7 +15,7 @@ function App() {
   const [activePanel,setActivePanel] = useState("All Files");
   const [isUploadView,setIsUploadView] = useState(false);
   const [response,setResponse] = useState([]);
-  const [searchRes,setSearchRes] = useState([])
+  // const [searchRes,setSearchRes] = useState([])
   const [selectedFile,setSelectedFile] = useState(null);
   const [selectedVideo,setSelectedVideo] = useState("");
   const [fileUrl,setFileUrl] = useState("");
@@ -25,17 +25,19 @@ function App() {
   const [mimeType,setMimeType] = useState("");
 
   useEffect(() => {
-    (async () => {
-      let result;
-      result = await fetch(`${Default_API}/api/files`);
-      const data = await result.json();
-      setResponse(data);
-    })();
-  },[reload]);
+    const deBouncer = setTimeout(() => {
+      ( async () => {
+        const request = await fetch(`${Default_API}/api/files?search=${query}&filter=${activePanel}`);
+        const data = await request.json();
+        setResponse(data);
+      })();
+    },500)
+    return () => clearTimeout(deBouncer);
+  },[reload,query,activePanel]);
 
-  const resarray = query.trim() ? searchRes : response;
+  // const resarray = query.trim() ? searchRes : response;
 
-  const filterarray = activePanel === "All Files" ? resarray : fileFilter(resarray,activePanel);
+  // const filterarray = activePanel === "All Files" ? resarray : fileFilter(resarray,activePanel);
   
   const sideBarprops = {
     isCollapsed,
@@ -46,7 +48,6 @@ function App() {
     setSideBarWidth,
     activePanel,
     setActivePanel,
-    setSearchRes,
     query,
     setQuery
   }
@@ -94,7 +95,7 @@ function App() {
 
             </header>
             <main className="min-w-0 flex-1 overflow-y-auto bg-[#0D0D12] p-8">
-              <CardGrid Response={filterarray} fileSelection={fileSelection}/>
+              <CardGrid Response={response} fileSelection={fileSelection}/>
             </main>
           </div>
         </div>

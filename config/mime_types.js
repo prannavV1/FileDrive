@@ -1,5 +1,5 @@
 const mime_types = {
-        video:[
+        videos:[
                 "video/mp4",
                 "video/webm",
                 "video/ogg",
@@ -11,7 +11,7 @@ const mime_types = {
                 "video/mpeg",
                 "video/3gpp",
             ],
-        audio:[
+        audios:[
             "audio/mpeg",
             "audio/mp4",
             "audio/aac",
@@ -25,7 +25,7 @@ const mime_types = {
             "audio/3gpp",
             "audio/amr"
         ],
-        image:[
+        images:[
                 "image/jpeg",
                 "image/png",
                 "image/webp",
