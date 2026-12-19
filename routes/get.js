@@ -2,27 +2,42 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
 const path = require('path');
-
+const mime_types = require('../config/mime_types');
 
 router.get("/",async (req,res) => {
-    const queryParams = req.query.search;
+    const {filter = "All Files",search} = req.query;
     try{
-        if(queryParams){
-            const search = `%${queryParams}%`;
-            const [record] = await pool.query(
-                `Select * from files where title LIKE ? or filename LIKE ?`,
-                [search,search]
-            )
+        let query = "Select * from files";
+        let conditions = [];
+        let params = [];
 
-            return res.send(record);
+        if(search && search.trim()){
+            conditions.push("(title like ? OR filename like ?)");
+            const searchParam = `%${search.trim()}%`;
+            params.push(searchParam,searchParam);
         }
-        const [record] = await pool.query(`Select * from files`);
+        if(filter !== "All Files"){
+            const mimeTypes = mime_types[filter.toLowerCase()];
 
-        if(record.length === 0){
-            return res.status(200).json([])
+            if(!mimeTypes){
+                return res.status(400).json({
+                    message:"Invalid MimeType"
+                })
+            }
+
+
+
+            const placeholders = mimeTypes.map(() => "?").join(", ");
+            conditions.push(`mime_type IN (${placeholders})`);
+            params.push(...mimeTypes);
         }
+        if(conditions.length > 0){
+            query += " Where " + conditions.join(" AND ");
+        }
+        
+        let [record] = await pool.query(query,params);
 
-        return res.send(record);
+        return res.status(200).send(record);
     }
     catch(err){
         console.error(err);
@@ -90,7 +105,5 @@ router.get( "/:id" , async (req,res) => {
         })
     }
 })
-
-
 
 module.exports = router;

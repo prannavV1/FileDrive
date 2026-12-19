@@ -24,25 +24,8 @@ const Sidebar = ({ sideBarProps }) => {
     setSideBarWidth,
     activePanel,
     setActivePanel,
-    setSearchRes,
-    query,
     setQuery
   } = sideBarProps;
-
-  useEffect(() => {
-    if(!query.trim()){
-      setSearchRes([]);
-      return;
-    }
-    const timer = setTimeout(() => {     
-      (async () => {
-        const response = await fetch(`${Default_API}/api/files?search=${encodeURIComponent(query)}`);
-        const data = await response.json();
-        setSearchRes(data);
-      })();
-    },500);
-    return () => clearTimeout(timer);
-  },[query])
 
   const handleClick = () => {
     setIsCollapsed(prevState => !prevState);
@@ -56,8 +39,7 @@ const Sidebar = ({ sideBarProps }) => {
   const handleOnPointerMove = (e) => {
     if (!resizeRef.current) return;
 
-    const width =
-      e.clientX - sideBarRef.current.getBoundingClientRect().left;
+    const width = e.clientX - sideBarRef.current.getBoundingClientRect().left;
 
     setSideBarWidth(Math.min(420, Math.max(180, width)));
   };
@@ -73,7 +55,7 @@ const Sidebar = ({ sideBarProps }) => {
   const categories = [
     { name: 'All Files', icon: Files },
     { name: 'Documents', icon: FileText },
-    { name: 'Audio', icon: Music2 },
+    { name: 'Audios', icon: Music2 },
     { name: 'Videos', icon: Video },
     { name: 'Images', icon: Image }
   ];
